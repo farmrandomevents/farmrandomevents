@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#062b1e">
+  <title>My Farm Sync Test | Farming Simulator Guide</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="pilot.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="pilot.js" defer></script>
+</head>
+<body>
+  <header>Farming Simulator Guide</header>
+  <main>
+    <h1>My Farm Sync Test</h1>
+    <p>Use the same test account on your PC and phone.</p>
+    <p id="status" role="status">Connecting…</p>
+    <section id="account" hidden>
+      <h2>Sign in</h2>
+      <form id="login">
+        <fieldset id="login-fields">
+          <label>Email <input name="email" type="email" autocomplete="username" required></label>
+          <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+          <button>Sign in</button>
+        </fieldset>
+      </form>
+    </section>
+    <section id="farm" hidden>
+      <h2>My tractors</h2>
+      <p id="signed-in"></p>
+      <div class="actions">
+        <button type="button" id="refresh">Refresh tractors</button>
+        <button type="button" id="sign-out">Sign out</button>
+      </div>
+      <ul id="tractors"></ul>
+      <form id="tractor-form">
+        <fieldset id="tractor-fields">
+          <legend id="form-title">Add a tractor</legend>
+          <label>Tractor name or model <input id="tractor-name" maxlength="80" required></label>
+          <div class="actions">
+            <button>Save tractor</button>
+            <button type="button" id="cancel" hidden>Cancel edit</button>
+          </div>
+        </fieldset>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
