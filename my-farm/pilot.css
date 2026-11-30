@@ -18,3 +18,9 @@ button:disabled { opacity: .6; cursor: default; }
 ul { padding: 0; }
 li { display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: .65rem 0; border-bottom: 1px solid #ad8d4d; overflow-wrap: anywhere; }
 li span { min-width: 0; }
+
+#account-options, [data-back] { margin-top: .85rem; }
+.checkbox { display: flex; align-items: center; gap: .5rem; }
+.checkbox input { width: 1.2rem; height: 1.2rem; min-height: 0; accent-color: #f5d48c; }
+
+header a { color: inherit; }

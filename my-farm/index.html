@@ -5,18 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#062b1e">
-  <title>My Farm Sync Test | Farming Simulator Guide</title>
+  <title>My Farm | Farming Simulator Guide</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="pilot.css">
+  <link rel="stylesheet" href="pilot.css?v=3">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-  <script src="pilot.js" defer></script>
+  <script src="pilot.js?v=2" defer></script>
 </head>
 <body>
-  <header>Farming Simulator Guide</header>
+  <header><a href="../index.html">Farming Simulator Guide</a></header>
   <main>
-    <h1>My Farm Sync Test</h1>
-    <p>Use the same test account on your PC and phone.</p>
+    <h1>My Farm</h1>
+    <p>Use the same account on your PC and phone.</p>
     <p id="status" role="status">Connecting…</p>
     <section id="account" hidden>
       <h2>Sign in</h2>
@@ -24,10 +24,49 @@
         <fieldset id="login-fields">
           <label>Email <input name="email" type="email" autocomplete="username" required></label>
           <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+          <label class="checkbox"><input type="checkbox" data-show-password> Show password</label>
           <button>Sign in</button>
         </fieldset>
       </form>
     </section>
+    <section id="register-panel" hidden>
+      <h2>Create an account</h2>
+      <form id="register">
+        <fieldset>
+          <label>Email <input name="email" type="email" autocomplete="username" required></label>
+          <label>Password <input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+          <label>Confirm password <input name="confirm" type="password" autocomplete="new-password" minlength="8" required></label>
+          <label class="checkbox"><input type="checkbox" data-show-password> Show passwords</label>
+          <button>Create account</button>
+        </fieldset>
+      </form>
+      <button type="button" data-back>Back to sign in</button>
+    </section>
+    <section id="forgot-panel" hidden>
+      <h2>Forgot password?</h2>
+      <form id="forgot">
+        <fieldset>
+          <label>Email <input name="email" type="email" autocomplete="username" required></label>
+          <button>Send reset link</button>
+        </fieldset>
+      </form>
+      <button type="button" data-back>Back to sign in</button>
+    </section>
+    <section id="recovery-panel" hidden>
+      <h2>Set a new password</h2>
+      <form id="recovery">
+        <fieldset>
+          <label>New password <input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+          <label>Confirm password <input name="confirm" type="password" autocomplete="new-password" minlength="8" required></label>
+          <label class="checkbox"><input type="checkbox" data-show-password> Show passwords</label>
+          <button>Save new password</button>
+        </fieldset>
+      </form>
+    </section>
+    <div id="account-options" class="actions" hidden>
+      <button type="button" id="open-register">Create an account</button>
+      <button type="button" id="open-forgot">Forgot password?</button>
+    </div>
     <section id="farm" hidden>
       <h2>My tractors</h2>
       <p id="signed-in"></p>
