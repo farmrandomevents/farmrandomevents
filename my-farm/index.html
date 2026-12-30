@@ -4,22 +4,62 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#062b1e">
+  <meta name="theme-color" content="#09281e">
   <title>My Farm | Farming Simulator Guide</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/icon-192.png">
-  <link rel="stylesheet" href="pilot.css?v=3">
+  <link rel="stylesheet" href="pilot.css?v=4">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-  <script src="pilot.js?v=2" defer></script>
+  <script src="../random-events/events/dealership.js?v=machinery-models" defer></script>
+  <script src="../random-events/farm-setup.js?v=my-neighbours-1" defer></script>
+  <script src="../random-events/saved-farms.js?v=restore-farm-pictures-1" defer></script>
+  <script src="farm-settings.js?v=my-neighbours-1" defer></script>
+  <script src="pilot.js?v=dashboard-4" defer></script>
+  <link rel="stylesheet" href="farm-settings.css?v=5">
+
+<style>
+main p a[href],
+main p a[href]:visited {
+  color: #F5D58A;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+</style>
+  <link rel="stylesheet" href="dashboard.css?v=22">
+
+  <style>
+    html, body, .farm-header {
+      background: #09281e;
+    }
+    #activities:not([hidden]) { padding: 0; border: 0; background: transparent; box-shadow: none; }
+    .companion-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+    .companion-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid #456654; border-radius: 1rem; background: #13382b; }
+    .companion-card > img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; }
+    .companion-card-content { display: flex; flex: 1; flex-direction: column; align-items: start; padding: 1.1rem; }
+    .companion-card-content h3 { margin: 0 0 .55rem; color: #f5d993; }
+    .companion-card-content p { margin: 0 0 .9rem; }
+    .companion-card-content .companion-status { color: #efcf86; font-size: .875rem; }
+    #activities .companion-action { display: inline-flex; align-items: center; width: auto; min-height: 44px; padding: .6rem .8rem; margin-top: auto; border: 1px solid #ab8b4b; border-radius: .6rem; background: #183b2d; color: #ffe2a0; font: inherit; font-weight: 700; text-decoration: none; text-align: left; }
+    #activities .companion-action:hover { background: #285240; }
+    #activities .companion-action:focus-visible { outline: 2px solid #ffe2a0; outline-offset: 3px; }
+    @media (max-width: 850px) { .companion-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .companion-grid { grid-template-columns: 1fr; } }
+  </style>
 </head>
 <body>
-  <header><a href="../index.html">Farming Simulator Guide</a></header>
+  <header class="farm-header">
+    <a href="../index.html">Farming Simulator Guide</a>
+    <details id="farm" hidden>
+      <summary>Account</summary>
+      <div class="account-menu"><p id="signed-in"></p><button type="button" id="sign-out">Sign out</button></div>
+    </details>
+  </header>
   <main>
-    <h1>My Farm</h1>
-    <p>Use the same account on your PC and phone.</p>
+    <div class="my-farm-banner"><h1>My Farm</h1></div>
     <p id="status" role="status">Connecting…</p>
     <section id="account" hidden>
       <h2>Sign in</h2>
+      <p>Sign in to open your saved farms.</p>
       <form id="login">
         <fieldset id="login-fields">
           <label>Email <input name="email" type="email" autocomplete="username" required></label>
@@ -30,9 +70,11 @@
       </form>
     </section>
     <section id="register-panel" hidden>
-      <h2>Create an account</h2>
+      <h2>Create a book reader account</h2>
+      <p>Enter the access code from your paperback or Kindle edition. <a href="../books.html">Find the book</a>.</p>
       <form id="register">
         <fieldset>
+          <label>Book access code <input name="bookCode" maxlength="40" autocomplete="off" required></label>
           <label>Email <input name="email" type="email" autocomplete="username" required></label>
           <label>Password <input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
           <label>Confirm password <input name="confirm" type="password" autocomplete="new-password" minlength="8" required></label>
@@ -64,28 +106,206 @@
       </form>
     </section>
     <div id="account-options" class="actions" hidden>
-      <button type="button" id="open-register">Create an account</button>
+      <button type="button" id="open-register">Create a book reader account</button>
       <button type="button" id="open-forgot">Forgot password?</button>
     </div>
-    <section id="farm" hidden>
-      <h2>My tractors</h2>
-      <p id="signed-in"></p>
-      <div class="actions">
-        <button type="button" id="refresh">Refresh tractors</button>
-        <button type="button" id="sign-out">Sign out</button>
-      </div>
-      <ul id="tractors"></ul>
-      <form id="tractor-form">
-        <fieldset id="tractor-fields">
-          <legend id="form-title">Add a tractor</legend>
-          <label>Tractor name or model <input id="tractor-name" maxlength="80" required></label>
-          <div class="actions">
-            <button>Save tractor</button>
-            <button type="button" id="cancel" hidden>Cancel edit</button>
+    <section id="activities" hidden aria-labelledby="activities-heading">
+      <h2 id="activities-heading" tabindex="-1">Tools and guides</h2>
+      <div class="companion-grid">
+        <article class="companion-card">
+          <img src="../assets/book-companion/box-events.webp" alt="" width="600" height="300" loading="lazy">
+          <div class="companion-card-content">
+            <h3>Farm Events</h3>
+            <p>Add weather surprises, machinery breakdowns and livestock events to your save.</p>
+            
+            <button type="button" class="companion-action" id="open-events">Play Farm Events</button>
           </div>
+        </article>
+        <article class="companion-card">
+          <img src="../assets/book-companion/farm-messages-card.webp" alt="" width="600" height="300" loading="lazy">
+          <div class="companion-card-content">
+            <h3>Farm Messages</h3>
+            <p>Get messages about repairs, livestock and day-to-day jobs on your farm.</p>
+            
+            <p class="companion-status">Coming soon</p>
+            <a class="companion-action" href="../farm-messages.html">View Farm Messages</a>
+          </div>
+        </article>
+        <article class="companion-card">
+          <img src="../assets/book-companion/box-competitors.webp" alt="" width="600" height="300" loading="lazy">
+          <div class="companion-card-content">
+            <h3>AI Competitors</h3>
+            <p>Run rival farms alongside your own and compete for land.</p>
+            <p class="companion-status">Coming soon</p>
+            <a class="companion-action" href="../ai-competitors.html">View AI Competitors</a>
+          </div>
+        </article>
+        <article class="companion-card">
+          <img src="../assets/book-companion/box-campaigns.webp" alt="" width="600" height="300" loading="lazy">
+          <div class="companion-card-content">
+            <h3>Campaigns &amp; Challenges</h3>
+            <p>Give your next save a goal, from rescuing a farm in debt to building a livestock business.</p>
+            <p class="companion-status">Coming soon</p>
+            <a class="companion-action" href="../campaigns.html">View Campaigns &amp; Challenges</a>
+          </div>
+        </article>
+        <article class="companion-card">
+          <img src="../assets/book-companion/box-guides.webp" alt="" width="600" height="300" loading="lazy">
+          <div class="companion-card-content">
+            <h3>Gameplay Guides &amp; Tutorials</h3>
+            <p>Find help with crops, fieldwork, animals, machinery, forestry and more.</p>
+            
+            <a class="companion-action" href="../gameplay-guides.html">Browse the tutorials</a>
+          </div>
+        </article>
+        <article class="companion-card">
+          <img src="../assets/book-companion/competitors.webp" alt="" width="600" height="300" loading="lazy">
+          <div class="companion-card-content">
+            <h3>Multiplayer Events</h3>
+            <p>Explore events designed for playing together on a shared farm.</p>
+            <p class="companion-status">Coming soon</p>
+            <a class="companion-action" href="../multiplayer-events.html">View Multiplayer Events</a>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section id="book-access-panel" hidden>
+      <h2>Unlock Farm Events</h2>
+      <form id="book-access-form">
+        <fieldset>
+          <label>Book access code <input name="bookCode" maxlength="40" autocomplete="off" required></label>
+          <button>Unlock Farm Events</button>
         </fieldset>
       </form>
+      <p><a href="../books.html">Find the paperback or Kindle edition</a></p>
+    </section>
+    <section id="random-events-farm" hidden>
+      <button type="button" id="back-to-activities">All activities</button>
+      <h2 id="your-farms-heading" tabindex="-1">Your Farms</h2>
+      <div id="saved-farms" hidden>
+        <div id="existing-farms" hidden>
+          <select id="saved-farm-picker" hidden aria-label="Choose a farm"></select>
+          <button type="button" id="new-farm-button">Create a Farm</button>
+          <div id="farm-cards" class="farm-cards"></div>
+        </div>
+        <form id="new-saved-farm" hidden>
+          <label>Farm name <input name="farmName" maxlength="60" required></label>
+          <label hidden>Copy setup from <select id="copy-farm"></select></label>
+          <fieldset class="farm-picture-picker" id="new-farm-pictures"><legend>Choose farm picture</legend></fieldset>
+          <button>Create Farm</button>
+          <button type="button" id="cancel-new-farm" hidden>Back to Your Farms</button>
+          <details id="import-farm-option" hidden>
+            <summary>Bring over an existing game</summary>
+            <label class="checkbox"><input name="importSave" type="checkbox"> Copy this browser’s current Farm Events game</label>
+          </details>
+        </form>
+        <p id="saved-farm-status" role="status"></p>
+      </div>
+
+
+      <form id="farm-settings-form" hidden>
+        <div class="farm-setup-title">
+          <h2 id="farm-title" tabindex="-1"><button id="rename-farm" type="button"></button></h2>
+          <div id="farm-name-editor" hidden>
+            <label class="farm-name-label">
+              <input id="farm-setup-heading" name="farmName" type="text" aria-label="Farm name" maxlength="60" required>
+            </label>
+            <button id="finish-rename" type="button">Done</button>
+          </div>
+        </div>
+        <nav id="farm-settings-navigation" aria-label="Farm navigation">
+          <button type="button" id="back-to-farms">Back to Your Farms</button>
+        </nav>
+        <details class="farm-picture-settings" id="farm-picture-settings" hidden><summary>Choose farm picture</summary>
+          <fieldset class="farm-picture-picker" id="edit-farm-pictures"><legend>Farm picture</legend></fieldset>
+        </details>
+        <button id="back-to-settings" type="button" hidden>Back to Farm Settings</button>
+        <div id="setup-tabs" class="setup-tabs" aria-label="Farm setup sections"></div>
+        <div id="farm-choices"></div>
+        <fieldset id="farm-calendar-settings" class="farm-choices" hidden>
+          <legend>Calendar</legend>
+          <label><input type="checkbox" name="tracking"> Use the farm calendar and track event actions</label>
+          <label>Month <select name="calendarMonth"></select></label>
+          <label>Day <input type="number" name="calendarDay" min="1" max="28" required></label>
+          <label>Days per month <input type="number" name="daysPerMonth" min="1" max="28" required></label>
+        </fieldset>
+        <fieldset id="farm-event-settings" class="farm-choices" hidden>
+          <legend>Event Settings</legend>
+          <label>How often events are generated <select name="frequency"></select></label>
+          <label>Minimum events <select name="minEvents"></select></label>
+          <label>Maximum events <select name="maxEvents"></select></label>
+          <fieldset id="farm-event-categories">
+            <legend>Event categories</legend>
+          </fieldset>
+        </fieldset>
+        <fieldset class="farm-choices" id="tractor-options" hidden>
+          <legend>Tractors</legend>
+          <ul id="farm-event-tractors"></ul>
+          <details id="tractor-entry"><summary>Add a tractor</summary>
+          <label>Brand <select id="farm-tractor-brand"></select></label>
+          <label>Size <select id="farm-tractor-size"></select></label>
+          <label>Model (optional) <input id="farm-tractor-model" type="text" maxlength="60" placeholder="e.g. 2561"></label>
+          <button type="button" id="farm-add-tractor">Add tractor</button>
+          </details>
+        </fieldset>
+        <fieldset id="my-neighbours" class="farm-choices" hidden>
+          <legend>My Neighbours</legend>
+          <label>Neighbour events <select id="neighbour-mode"><option value="casual">Casual — any suitable sell point</option><option value="realistic">Realistic — named neighbouring farms</option></select></label>
+          <p id="neighbour-mode-note"></p>
+          <div id="neighbour-list"></div>
+          <button type="button" id="add-neighbour">+ Add neighbouring farm</button>
+          <details><summary>How to set up neighbouring farms</summary>
+            <ol><li>Choose a named existing farm on your map, or optionally build one yourself.</li><li>Choose a suitable existing delivery/sell point, or place a compatible sell point if your game and mods allow it.</li><li>Enter the farm type and location below. Name the point so you can find it when an event appears.</li><li>Use Casual mode if you do not want to set up neighbours. The app does not place buildings or move money inside the game.</li></ol>
+            <p>For merchant deliveries, keep sale proceeds rather than adding a second fee. Recover unreimbursed purchase costs only; a fixed haulage fee applies when no sale payment is generated.</p>
+          </details>
+        </fieldset>
+        <section id="custom-events" class="custom-events" hidden aria-labelledby="custom-events-heading">
+          <h3 id="custom-events-heading">Custom Events</h3>
+          <p>Write events for this farm. Enabled events can appear when you generate Farm Events in their category.</p>
+          <fieldset class="custom-event-pool">
+            <legend>Use my custom events</legend>
+            <label class="custom-event-switch"><input type="checkbox" role="switch" id="mix-custom-events"> Include my custom events alongside standard events</label>
+            <label class="custom-event-switch"><input type="checkbox" role="switch" id="only-custom-events"> Use only my custom events</label>
+          </fieldset>
+          <p>Changes apply to the next batch you generate.</p>
+          <button type="button" id="create-custom-event">Create an event</button>
+          <p id="custom-events-empty">You haven’t created any events yet.</p>
+          <ul id="custom-event-list"></ul>
+        </section>
+        <button>Save Changes</button>
+        <button id="save-and-return" value="return">Save &amp; Play Farm Events</button>
+      </form>
+      <p id="farm-settings-status" role="status"></p>
     </section>
   </main>
+  <dialog id="custom-event-dialog" aria-labelledby="custom-event-editor-heading">
+    <form id="custom-event-editor">
+      <h2 id="custom-event-editor-heading">Create an event</h2>
+      <label>Event title <input name="title" required maxlength="80" autofocus></label>
+      <label>Category <select name="category" required></select></label>
+      <details id="custom-event-artwork" hidden>
+        <summary id="custom-event-image-summary">Choose event image</summary>
+        <div id="custom-event-gallery" role="group" aria-label="Event images"></div>
+      </details>
+      <label>What happened? <textarea name="description" required maxlength="500" rows="3"></textarea></label>
+      <label>What should the player do? <textarea name="action" required maxlength="300" rows="2"></textarea></label>
+      <p id="custom-event-editor-status" role="status"></p>
+      <div class="delete-dialog-actions">
+        <button type="button" id="cancel-custom-event">Cancel</button>
+        <button id="accept-custom-event">Add event</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="delete-farm-dialog" aria-labelledby="delete-farm-title" aria-describedby="delete-farm-description">
+    <form method="dialog">
+      <h2 id="delete-farm-title">Delete farm?</h2>
+      <p id="delete-farm-description"></p>
+      <div class="delete-dialog-actions">
+        <button value="cancel" autofocus>Cancel</button>
+        <button value="delete" class="delete-dialog-confirm">Delete Farm</button>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>
+

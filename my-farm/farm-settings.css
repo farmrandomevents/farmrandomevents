@@ -1,0 +1,28 @@
+#random-events-farm { margin-top: 1.25rem; }
+#random-events-farm a { color: #f5d48c; }
+.farm-choices { margin-bottom: 1rem; padding: .8rem; border: 1px solid #ad8d4d; border-radius: 8px; }
+.farm-choices label:has(input[type=checkbox]) { display: flex; align-items: center; gap: .5rem; margin-bottom: .3rem; }
+.farm-choices input[type=checkbox] { width: 1.1rem; min-height: 1.1rem; accent-color: #f5d48c; }
+.farm-options { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 10rem),1fr)); gap: .25rem .5rem; }
+.farm-choices select { font: inherit; min-height: 44px; padding: .35rem; border-radius: 6px; }
+#random-events-farm { padding: 1.2rem; border: 1px solid #ad8d4d; border-radius: 12px; background: #123d2d; }
+#random-events-farm summary { color: #f5d48c; font-size: 1.3rem; font-weight: 700; cursor: pointer; }
+#random-events-farm .play-saved-farm {
+  display: inline-block;
+  padding: .65rem 1rem;
+  border-radius: 6px;
+  background: #f5d48c;
+  color: #162b1b;
+  font-weight: 700;
+}
+#existing-farms, #new-saved-farm, #farm-settings-form { margin-top: 1rem; }
+#import-farm-option { margin-top: .85rem; }
+#import-farm-option summary { font-size: 1rem; }
+
+
+#my-neighbours .neighbour-fields { min-width:0; margin: .8rem 0; border:1px solid #ad8d4d; border-radius:8px; padding:.7rem; }
+#my-neighbours label { display:block; margin:.55rem 0; }
+#my-neighbours input,#my-neighbours select { display:block; width:100%; box-sizing:border-box; min-height:44px; }
+#my-neighbours button { min-height:44px; white-space:normal; }
+#my-neighbours details { margin-top:1rem; }
+#my-neighbours details summary { font-size:1rem; }

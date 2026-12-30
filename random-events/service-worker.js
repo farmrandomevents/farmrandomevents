@@ -1,7 +1,10 @@
-const CACHE='fsg-random-events-v3-crop-images';
-const SHELL=['./','./index.html','./homepage-style.css','./random-events-style.css','./generator.js','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png',
-'./events/weather.js','./events/crops-fields.js','./events/machinery.js','./events/animals.js','./events/supplies-storage.js','./events/finance.js','./events/contracts-neighbours.js','./events/dealership.js','./events/challenges.js','./events/community.js'];
+const CACHE='fsg-random-events-v56-my-neighbours';
+const SHELL=['./','./index.html','./homepage-style.css','./presentation.css?v=6','./random-events-style.css','./farm-setup.js?v=my-neighbours-1','./generator.js?v=my-neighbours-1','./saved-farms.js?v=unified-settings-1','./farm-events-start.js?v=my-neighbours-1','./mobile-play.css?v=15','../assets/box-events.webp','./images/rain-tractor.webp','./images/mobile/rain-tractor.webp?v=5','./images/machinery/puncture-portrait.webp','./manifest.webmanifest',
+'./images/animals/cat-3.webp', './images/challenges/cat-8.webp', './images/community/cat-9.webp', './images/contracts-neighbours/cat-6.webp', './images/crops-fields/cat-1.webp', './images/dealership/cat-7.webp', './images/finance/cat-5.webp', './images/machinery/cat-2.webp', './images/supplies-storage/cat-4.webp', './images/weather/cat-0.webp',
+'./icons/icon-192.png','./icons/icon-512.png',
+'./events/weather.js','./events/crops-fields.js','./events/machinery.js?v=machinery-models','./events/animals.js','./events/supplies-storage.js','./events/finance.js','./events/contracts-neighbours.js?v=my-neighbours-1','./events/dealership.js?v=machinery-models','./events/challenges.js','./events/community.js'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)));self.skipWaiting();});
 self.addEventListener('activate',event=>{event.waitUntil(Promise.all([caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('fsg-random-events-')&&k!==CACHE).map(k=>caches.delete(k)))),self.clients.claim()]));});
-self.addEventListener('fetch',event=>{const request=event.request;if(request.method!=='GET')return;const url=new URL(request.url);if(url.origin!==self.location.origin||!url.pathname.startsWith(new URL('./',self.registration.scope).pathname))return;
+self.addEventListener('fetch',event=>{const request=event.request;if(request.method!=='GET')return;const url=new URL(request.url);const scope=self.registration.scope;const hero=new URL('../assets/box-events.webp',scope).pathname;if(url.origin!==self.location.origin||(!url.pathname.startsWith(new URL('./',scope).pathname)&&url.pathname!==hero))return;
  event.respondWith((async()=>{try{const response=await fetch(request);if(response.ok){const cache=await caches.open(CACHE);cache.put(request,response.clone());}return response;}catch(err){return (await caches.match(request))||Response.error();}})());});
+
